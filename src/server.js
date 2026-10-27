@@ -6,13 +6,12 @@ const app = express();
 app.use(cors({
     origin: '*',
 }));
-const port = process.env.PORT || 3000;
-const host = process.env.NODE_ENV !== 'production' ? 'localhost' : '0.0.0.0';
+const port = process.env.PORT || 5000;
 
 app.use(express.json());
 
 app.use('/', router);
 
-app.listen(port, () => {
-    console.log(`Server running at http://${host}:${port}`);
+app.listen(port, '0.0.0.0', () => {
+    console.log(`Server running at http://localhost:${port}`);
 });

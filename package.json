@@ -4,9 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node ./src/server.js",
-    "dev": "nodemon ./src/server.js",
-    "lint": "eslint ./"
+    "start:prod": "NODE_ENV=production node src/server.js",
+    "start": "node src/server.js",
+    "start:dev": "nodemon src/server.js",
+    "migrate": "node-pg-migrate",
+    "lint": "eslint ./src",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
@@ -20,8 +23,14 @@
     "nodemon": "^3.1.14"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "nanoid": "^6.0.2"
+    "joi": "^18.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "nanoid": "^6.0.2",
+    "node-pg-migrate": "^9.0.0",
+    "pg": "^8.23.1"
   }
 }

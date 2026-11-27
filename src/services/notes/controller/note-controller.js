@@ -193,15 +193,21 @@ import { InvariantError, NotFoundError } from '../../../exceptions/index.js';
 import response from '../../../utils/response.js';
 import AuthorizationError from '../../../exceptions/authorization-error.js';
  
-const verifyNoteAccess = async (id, owner) => {
+const verifyNoteAccess = async (id, owner, { allowCollaborator = false } = {}) => {
   const note = await NoteRepositories.getNoteById(id);
   if (!note) {
     return { error: new NotFoundError('Catatan tidak ditemukan') };
   }
-  if (note.owner !== owner) {
-    return { error: new AuthorizationError('Anda tidak berhak mengakses resource ini') };
+  if (note.owner === owner) {
+    return { note };
   }
-  return { note };
+  if (allowCollaborator) {
+    const hasAccess = await NoteRepositories.verifyNoteAccess(id, owner);
+    if (hasAccess) {
+      return { note };
+    }
+  }
+  return { error: new AuthorizationError('Anda tidak berhak mengakses resource ini') };
 };
 
 export const createNote = async (req, res, next) => {
@@ -230,13 +236,13 @@ export const getNotes = async (req, res) => {
 export const getNoteById = async (req, res, next) => {
   const { id } = req.params;
   const { id: owner } = req.user;
-  const { note, error } = await verifyNoteAccess(id, owner);
+  const { note, error } = await verifyNoteAccess(id, owner, { allowCollaborator: true });
   if (error) {
     return next(error);
   }
   return response(res, 200, 'Catatan sukses ditampilkan', { note });
 };
-
+ 
 export const editNoteById = async (req, res, next) => {
   const { id } = req.params;
   const {
@@ -245,19 +251,22 @@ export const editNoteById = async (req, res, next) => {
     tags
   } = req.validated;
   const { id: owner } = req.user;
-  const { error } = await verifyNoteAccess(id, owner);
+  const { error } = await verifyNoteAccess(id, owner, { allowCollaborator: true });
   if (error) {
     return next(error);
   }
+
   const note = await NoteRepositories.editNote({
     id,
     title,
     body,
     tags
   });
+
   if (!note) {
     return next(new NotFoundError('Catatan tidak ditemukan'));
   }
+
   return response(res, 200, 'Catatan berhasil diperbarui', note);
 };
 
